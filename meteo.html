@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HitRadio Météo</title>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'weather-sunny': '#FFD700',
+                        'weather-cloudy': '#A9A9A9',
+                        'weather-rainy': '#4682B4',
+                        'weather-stormy': '#9400D3',
+                        'weather-snowy': '#E0FFFF'
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="h-full bg-gradient-to-br from-blue-50 to-blue-100 dark:from-gray-800 dark:to-gray-900 transition-colors duration-300">
+    <div class="container mx-auto px-4 py-8 min-h-full flex flex-col">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8">
+            <div class="flex items-center">
+                <i class="fas fa-cloud-sun text-3xl mr-3 text-blue-500 dark:text-blue-400"></i>
+                <h1 class="text-2xl font-bold text-gray-800 dark:text-white">HitRadio Météo</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" class="p-2 rounded-full bg-white dark:bg-gray-700 shadow">
+                    <i class="fas fa-moon text-gray-700 dark:text-yellow-300"></i>
+                </button>
+                <button id="unit-toggle" class="px-3 py-1 bg-blue-500 dark:bg-blue-600 text-white rounded-full text-sm">
+                    °C / °F
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow">
+            <!-- Search Section -->
+            <div class="mb-8">
+                <div class="relative max-w-md mx-auto">
+                    <input type="text" id="city-input" placeholder="Rechercher une ville..." 
+                           class="w-full px-4 py-3 rounded-full shadow focus:outline-none focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400">
+                    <button id="search-btn" class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-blue-500 dark:bg-blue-600 text-white p-2 rounded-full">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Current Weather -->
+            <div id="current-weather" class="bg-white dark:bg-gray-700 rounded-xl shadow-lg p-6 mb-8 transition-all duration-300 hover:shadow-xl">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="text-center md:text-left mb-4 md:mb-0">
+                        <h2 id="city-name" class="text-2xl font-bold text-gray-800 dark:text-white">Chargement...</h2>
+                        <p id="current-date" class="text-gray-600 dark:text-gray-300 mb-2"></p>
+                        <div class="flex items-center justify-center md:justify-start">
+                            <div id="current-icon" class="text-6xl mr-4"></div>
+                            <div>
+                                <p id="current-temp" class="text-5xl font-bold dark:text-white"></p>
+                                <p id="current-description" class="text-gray-600 dark:text-gray-300 capitalize"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-blue-50 dark:bg-gray-600 p-3 rounded-lg text-center">
+                            <p class="text-gray-600 dark:text-gray-300 text-sm">Humidité</p>
+                            <p id="current-humidity" class="text-xl font-semibold dark:text-white"></p>
+                        </div>
+                        <div class="bg-blue-50 dark:bg-gray-600 p-3 rounded-lg text-center">
+                            <p class="text-gray-600 dark:text-gray-300 text-sm">Vent</p>
+                            <p id="current-wind" class="text-xl font-semibold dark:text-white"></p>
+                        </div>
+                        <div class="bg-blue-50 dark:bg-gray-600 p-3 rounded-lg text-center">
+                            <p class="text-gray-600 dark:text-gray-300 text-sm">Pression</p>
+                            <p id="current-pressure" class="text-xl font-semibold dark:text-white"></p>
+                        </div>
+                        <div class="bg-blue-50 dark:bg-gray-600 p-3 rounded-lg text-center">
+                            <p class="text-gray-600 dark:text-gray-300 text-sm">UV</p>
+                            <p id="current-uv" class="text-xl font-semibold dark:text-white"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hourly Forecast -->
+            <div class="bg-white dark:bg-gray-700 rounded-xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Prévisions horaires</h3>
+                <div class="overflow-x-auto">
+                    <div id="hourly-forecast" class="flex space-x-4 pb-2"></div>
+                </div>
+            </div>
+
+            <!-- Daily Forecast -->
+            <div class="bg-white dark:bg-gray-700 rounded-xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Prévisions sur 7 jours</h3>
+                <div id="daily-forecast" class="space-y-4"></div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white dark:bg-gray-700 rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Température sur 24h</h3>
+                    <canvas id="temp-chart"></canvas>
+                </div>
+                <div class="bg-white dark:bg-gray-700 rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Précipitations sur 24h</h3>
+                    <canvas id="precip-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Weather Alerts -->
+            <div id="weather-alerts" class="bg-red-50 dark:bg-red-900 border-l-4 border-red-500 dark:border-red-600 rounded-r-lg p-4 mb-8 hidden">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-triangle text-red-500 dark:text-red-300 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-lg font-semibold text-red-800 dark:text-red-200">Alerte Météo</h3>
+                        <div id="alert-content" class="text-red-700 dark:text-red-300"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center text-gray-600 dark:text-black font-bold mt-8 py-4">
+            <p>simplon academy</p>
+        </footer>
+    </div>
+
+    <script src="meteo.js"></script>
+</body>
+</html>
